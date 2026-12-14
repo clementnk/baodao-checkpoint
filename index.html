@@ -66,6 +66,7 @@
   <section id="scr-booth" class="screen">
     <header class="hud">
       <button class="hud-b" data-act="pause" aria-label="Tạm dừng"><i class="ico-pause"></i></button>
+      <button class="hud-b hud-rule" data-act="side" aria-label="Sổ quy định"><span class="px">規則</span></button>
       <div class="hud-day"><span class="px" id="hud-day"></span><small id="hud-lesson"></small></div>
       <div class="hud-money"><span id="hud-money"></span><small class="px">元</small></div>
       <div class="hud-q"><small class="px">排隊</small><span id="hud-q"></span></div>
@@ -85,15 +86,11 @@
         <div class="cal" id="cal"></div>
         <div class="scale" id="scale"></div>
         <div class="deco" id="deco"></div>
-        <button class="btn call" id="btn-next" data-act="next"><span class="px">下一位</span><small>Gọi khách</small></button>
-        <button class="btn give hidden" id="btn-give" data-act="give"><span class="px">交還</span><small>Trả giấy tờ</small></button>
       </div>
       <div class="assistant hidden" id="assistant"></div>
     </div>
 
     <div id="desk">
-      <div class="drawer" id="drawer"><span class="px">抽屜</span><small>Ngăn kéo tịch thu</small></div>
-      <div class="printer" id="printer"><span>🖨</span></div>
       <div id="docs"></div>
       <div id="stampbar" class="sheet">
         <div class="tray-h px">印章</div>
@@ -109,13 +106,14 @@
     <nav id="toolbar">
       <button class="tool" data-act="inspect" id="t-inspect"><span class="px">檢查</span><i>Soi</i></button>
       <button class="tool" data-act="translate" id="t-tr"><span class="px">翻譯</span><i>Dịch</i></button>
-      <button class="tool" data-act="interro" id="t-interro" disabled><span class="px">審問</span><i>Thẩm vấn</i></button>
-      <button class="tool" data-act="special" id="t-special" disabled><span class="px">掃描</span><i>Quét</i></button>
-      <button class="tool" data-act="detain" id="t-detain" disabled><span class="px">拘留</span><i>Tạm giữ</i></button>
+      <button class="tool hidden" data-act="interro" id="t-interro"><span class="px">審問</span><i>Thẩm vấn</i></button>
+      <button class="tool hidden" data-act="special" id="t-special"><span class="px">掃描</span><i>Quét</i></button>
+      <button class="tool hidden" data-act="detain" id="t-detain"><span class="px">拘留</span><i>Tạm giữ</i></button>
       <button class="tool" data-act="stamps" id="t-stamp"><span class="px">印章</span><i>Đóng dấu</i></button>
+      <button class="btn call" id="btn-next" data-act="next"><span class="px">下一位</span><small>Gọi khách</small></button>
+      <button class="btn give hidden" id="btn-give" data-act="give"><span class="px">交還</span><small>Trả giấy tờ</small></button>
     </nav>
 
-    <button id="side-handle" data-act="side"><span class="px">規則</span><small>Sổ</small></button>
     <aside id="side">
       <div class="tabs" id="side-tabs">
         <button data-tab="rules" class="on"><span class="px">規則</span>Quy định</button>

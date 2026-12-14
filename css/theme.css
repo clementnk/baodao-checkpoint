@@ -22,13 +22,11 @@
   --tex-paper:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='6' height='6' shape-rendering='crispEdges'%3E%3Crect width='6' height='6' fill='%23d3c8a6'/%3E%3Crect x='1' y='1' width='1' height='1' fill='%23cabe9b'/%3E%3Crect x='4' y='3' width='1' height='1' fill='%23cabe9b'/%3E%3Crect x='2' y='5' width='1' height='1' fill='%23dcd2b3'/%3E%3C/svg%3E");
   --tex-dirt:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='6' height='6' shape-rendering='crispEdges'%3E%3Crect width='6' height='6' fill='%231d1c19'/%3E%3Crect x='1' y='2' width='1' height='1' fill='%23232220'/%3E%3Crect x='4' y='4' width='1' height='1' fill='%23171614'/%3E%3C/svg%3E");
 }
-body.plainfont{--vi:'Be Vietnam Pro',system-ui,sans-serif}
 html,body{background:#0a0908}
 body{background:#0a0908 var(--tex-dirt);background-size:12px 12px;image-rendering:pixelated}
 #app,#app *{border-radius:0!important}
 #app{background:var(--night);color:var(--light);box-shadow:0 0 0 3px #000,0 0 40px #000;font-size:16px;line-height:1.3}
-#app::after{content:'';position:absolute;inset:0;pointer-events:none;z-index:600;
-  background:repeating-linear-gradient(rgba(0,0,0,.07) 0 1px,transparent 1px 3px),radial-gradient(ellipse at 50% 45%,transparent 62%,rgba(0,0,0,.38) 100%)}
+#yard::after{content:'';position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(rgba(0,0,0,.08) 0 1px,transparent 1px 3px)}
 .screen{color:var(--light)}
 .dim{opacity:.55}
 .px{font-family:var(--px);letter-spacing:1px;font-weight:400}
@@ -142,13 +140,6 @@ ruby rt{color:var(--sea);font-family:var(--vi);font-size:11px}
 #desk{background:var(--wood) var(--tex-wood);background-size:64px 32px;border-top:3px solid #000}
 #desk::before{content:'';position:absolute;left:0;right:0;top:0;height:9px;z-index:9000;pointer-events:none;
   background:linear-gradient(#55534a 0 2px,#3a3933 2px 5px,#0b0a08 5px 7px,#2b2a26 7px);box-shadow:0 2px 0 rgba(0,0,0,.4)}
-.drawer{border:2px solid #000;background:#2b2a26 var(--tex-metal);background-size:8px 8px;color:var(--dimtxt);box-shadow:inset 0 0 0 2px var(--metal3),inset 0 10px 0 #1a1916;font-size:14px;padding-top:8px}
-.drawer .px{color:var(--amber)}
-.drawer small{font-size:12px}
-.drawer.hot{background:var(--amber-d);color:var(--light)}
-.printer{background:#2b2a26;border:2px solid #000;color:var(--light);box-shadow:inset 0 -6px 0 #1a1916,inset 2px 2px 0 var(--hi);font-size:0}
-.printer::after{content:'';position:absolute;left:6px;right:6px;top:7px;height:3px;background:#0b0a08}
-.printer span{display:none}
 
 .doc{background:var(--paper) var(--tex-paper);background-size:12px 12px;color:var(--ink);border:2px solid #000;box-shadow:4px 4px 0 rgba(0,0,0,.45);font-size:14px}
 .doc.drag{box-shadow:9px 11px 0 rgba(0,0,0,.35)}
@@ -225,8 +216,6 @@ body.mode-insp [data-f]{background:rgba(224,215,186,.9);outline:2px dashed var(-
   background:var(--metal) var(--tex-metal);background-size:8px 8px;border-top:0;border-left:3px solid #000;box-shadow:-5px 0 0 rgba(0,0,0,.35),inset 2px 0 0 var(--metal3);
   padding:8px 7px calc(8px + var(--safe-b));display:flex;flex-direction:column;gap:8px;overflow-y:auto;z-index:9600}
 #stampbar.sheet.open{transform:none}
-#scr-booth:has(#stampbar.open) #side-handle{transform:translateX(110%)}
-#side-handle{transition:transform .2s steps(2)}
 .tray-h{color:var(--amber);font-size:13px;text-align:center;letter-spacing:4px;border-bottom:2px solid #000;padding-bottom:4px}
 .stamps{flex-direction:column;gap:12px}
 .stamp{background:none;border:0;box-shadow:none;padding:0;gap:0;color:var(--light)}
@@ -246,9 +235,6 @@ body.mode-insp [data-f]{background:rgba(224,215,186,.9);outline:2px dashed var(-
 .close-sheet{margin:auto auto 0;background:var(--metal3)!important;color:var(--light)!important}
 
 /* ---------- Sổ quy định (ngăn kéo bên) ---------- */
-#side-handle{background:var(--paper2);color:var(--ink);border:2px solid #000;border-right:0;box-shadow:-3px 3px 0 rgba(0,0,0,.45);padding:7px 4px;gap:3px}
-#side-handle .px{writing-mode:vertical-rl;font-size:14px;letter-spacing:3px;color:var(--red)}
-#side-handle small{font-size:12px}
 #side{background:var(--paper3) var(--tex-paper);background-size:12px 12px;color:var(--ink);border-left:8px solid #3a2a20;box-shadow:-6px 0 0 rgba(0,0,0,.4)}
 .tabs{background:#3a2a20;border-bottom:3px solid #000}
 .tabs button{border-right:2px solid #000;color:var(--paper2);font-size:12px;background:#4a3828}
@@ -410,7 +396,6 @@ body.mode-insp [data-f]{background:rgba(224,215,186,.9);outline:2px dashed var(-
 #scr-booth.enter #yard{animation:yardOn .7s .1s steps(6) both}
 #scr-booth.enter #booth{animation:slideDown .45s .1s steps(5) both}
 #scr-booth.enter #toolbar{animation:slideUp .4s .2s steps(4) both}
-#scr-booth.enter #side-handle{animation:slideLeft .35s .35s steps(3) both}
 @keyframes slideDown{from{transform:translateY(-100%)}}
 @keyframes slideUp{from{transform:translateY(100%)}}
 @keyframes slideLeft{from{transform:translateX(100%)}}
@@ -463,6 +448,72 @@ body.mode-insp [data-f]{background:rgba(224,215,186,.9);outline:2px dashed var(-
   #stampbar.sheet{width:116px}
 }
 @media (max-height:700px){ #booth{height:148px} #yard{height:74px} .title-art{height:50%} }
+
+/* =====================================================================
+   TINH CHỈNH DỄ NHÌN / DỄ BẤM
+   ===================================================================== */
+:root{--read:'Be Vietnam Pro',system-ui,-apple-system,'Segoe UI',sans-serif}
+/* chữ đọc dài dùng font thường, font pixel chỉ cho tiêu đề, nút, nhãn */
+.hl .vi,.news-wrap > .paper > p,.notice .rule .vi,.notice > div[style],.rulebook .r .vi,.vrow .m,.gram > div[style],.gram .exvi,
+.modal-card p,.tr-sent .vi,.tr-word .m,.iq-prompt,.tip,.sitem p,.ending-card .vi,.help p,.help li,.opt small,
+#page-body p[style],#options-body p[style],#scr-shop .scroll p[style],.interp .bub,.assistant,.scan-res,.sum-card p,.daylist .t small{font-family:var(--read);letter-spacing:0}
+.hl .vi{font-size:13.5px;line-height:1.45}
+.news-wrap > .paper > p{font-size:12.5px!important;line-height:1.5}
+.notice .rule .vi{font-size:13px;line-height:1.45}
+.notice > div[style]{font-size:13px!important}
+.rulebook .r .vi{font-size:12.5px}
+.vrow .m{font-size:13px}
+.vrow .m .py{font-size:12px}
+.gram > div[style]{font-size:13px!important}
+.gram .exvi{font-size:12.5px}
+.modal-card p{font-size:14px;line-height:1.5}
+.tr-sent .vi{font-size:13.5px;line-height:1.45}
+.tr-word .m{font-size:13.5px}
+.tr-word .en{font-size:12px}
+.iq-prompt{font-size:14px}
+.tip{font-size:13px;line-height:1.5}
+.sitem p{font-size:12.5px}
+.ending-card .vi{font-size:14.5px;line-height:1.55}
+.help p,.help li{font-size:14px;line-height:1.55}
+.opt small{font-size:12.5px}
+#page-body p[style],#options-body p[style],#scr-shop .scroll p[style]{font-size:12.5px!important;line-height:1.5}
+.interp .bub,.scan-res{font-size:13.5px}
+.assistant{font-size:12.5px}
+.sum-card p{font-size:13px}
+.daylist .t small{font-size:12.5px}
+
+/* nút 規則 trên HUD thay cho tab nổi bên phải */
+.hud-rule{width:auto;padding:0 7px}
+.hud-rule .px{font-size:14px;color:var(--amber);letter-spacing:2px}
+
+/* trạm gác rộng hơn cho bản ghi hội thoại */
+#booth{height:clamp(156px,23vh,214px)}
+.side-panel{width:94px}
+.deco{font-size:17px}
+
+/* thanh dưới: công cụ + nút hành động chính ở tầm ngón cái */
+#toolbar{align-items:stretch}
+#toolbar .tool{min-height:50px;justify-content:center}
+#toolbar .call,#toolbar .give{flex:1.5;min-width:0;padding:4px 2px;font-size:16px}
+#toolbar .call .px,#toolbar .give .px{font-size:18px}
+#toolbar .call small,#toolbar .give small{font-size:13px;white-space:nowrap}
+.tool.glow{animation:toolIn .3s steps(3),glow 1s .3s steps(1) infinite}
+@keyframes toolIn{from{transform:translateY(100%)}}
+#toolbar .give{animation:blinkBtn 1s steps(1) infinite}
+
+/* nút tịch thu rõ ràng */
+.doc .dh .cf{font-family:var(--px);font-size:12px;padding:1px 5px;color:#7a261d}
+
+/* phiên dịch: chữ được chọn nổi rõ */
+body.mode-tr .zh .c{box-shadow:inset 0 -3px 0 rgba(212,170,72,.6)}
+body.mode-tr .doc,body.mode-tr .talk{outline:2px dashed rgba(212,170,72,.6);outline-offset:-2px}
+
+/* thông báo nhỏ hiện phía trên (không che nút ở dưới) */
+#toast{top:calc(48px + var(--safe-t));bottom:auto}
+@media (max-width:370px){ .doc .row .v{font-size:13px;letter-spacing:-.5px} }
+
+/* chừa chỗ cho nút 譯 nổi ở góc dưới */
+#news-body,#summary-body,#ending-body,#page-body{padding-bottom:calc(78px + var(--safe-b))}
 
 @media (prefers-reduced-motion: reduce){
   *,*::before,*::after{animation:none!important;transition:none!important}

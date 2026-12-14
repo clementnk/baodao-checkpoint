@@ -98,7 +98,6 @@ function applySettings(){
   const st = P.settings;
   AUDIO.setVolumes(st.music, st.sfx);
   document.body.classList.toggle('pixeltext', !!st.pixelText);
-  document.body.classList.toggle('plainfont', !!st.plainFont);
   ZH.setPinyin(!!(S && S.upgrades.pinyin && st.pinyin !== false));
 }
 
@@ -180,9 +179,9 @@ function renderNews(){
   const sp = D.special;
   let notice = '';
   newRules.forEach(r=>{ notice += `<div class="rule"><span class="newbadge">新</span>${Z(r.zh,{vi:r.vi})}${P.settings.viRules?`<div class="vi">${esc(r.vi)}</div>`:''}</div>`; });
-  if(sp.confiscatePassport) notice += `<div class="rule">📌 ${Z(`今天要沒收${sp.confiscatePassport}人的護照。`,{vi:`Hôm nay phải tịch thu hộ chiếu của người ${countryVi(sp.confiscatePassport)}.`})}${P.settings.viRules?`<div class="vi">Hôm nay tịch thu hộ chiếu người ${esc(countryVi(sp.confiscatePassport))} (vẫn xét nhập cảnh bình thường, rồi cho hộ chiếu vào ngăn kéo).</div>`:''}</div>`;
+  if(sp.confiscatePassport) notice += `<div class="rule">📌 ${Z(`今天要沒收${sp.confiscatePassport}人的護照。`,{vi:`Hôm nay phải tịch thu hộ chiếu của người ${countryVi(sp.confiscatePassport)}.`})}${P.settings.viRules?`<div class="vi">Hôm nay tịch thu hộ chiếu người ${esc(countryVi(sp.confiscatePassport))} (vẫn xét nhập cảnh bình thường, rồi bấm <b>沒收</b> trên hộ chiếu).</div>`:''}</div>`;
   if(sp.confiscateItem){ const it = GAME.SILLY_ITEMS.find(i=>i.zh===sp.confiscateItem);
-    notice += `<div class="rule">📌 ${Z(`今天要沒收所有的${it.zh}！${it.why}`,{vi:`Hôm nay phải tịch thu tất cả ${it.vi}! ${it.whyVi}`})}${P.settings.viRules?`<div class="vi">Tịch thu mọi ${esc(it.vi)} ${it.e}: kéo vào ngăn kéo. ${esc(it.whyVi)}</div>`:''}</div>`; }
+    notice += `<div class="rule">📌 ${Z(`今天要沒收所有的${it.zh}！${it.why}`,{vi:`Hôm nay phải tịch thu tất cả ${it.vi}! ${it.whyVi}`})}${P.settings.viRules?`<div class="vi">Tịch thu mọi ${esc(it.vi)} ${it.e}: bấm <b>沒收</b> trên đồ vật. ${esc(it.whyVi)}</div>`:''}</div>`; }
   if(sp.banned) notice += `<div class="rule">⛔ ${Z(`今天${sp.banned}人不可以入境。${sp.bannedWhy[0]}`,{vi:`Hôm nay người ${countryVi(sp.banned)} không được nhập cảnh. ${sp.bannedWhy[1]}`})}${P.settings.viRules?`<div class="vi">Hôm nay cấm người ${esc(countryVi(sp.banned))}. ${esc(sp.bannedWhy[1])}</div>`:''}</div>`;
   if(D.wanted.length) notice += `<div class="rule">🚨 ${Z('通緝名單：'+D.wanted.join('、'),{vi:'Danh sách truy nã: '+D.wanted.join(', ')})}${P.settings.viRules?'<div class="vi">Danh sách truy nã hôm nay. Người trùng tên → thẩm vấn, lấy vân tay rồi so sánh.</div>':''}</div>`;
   if(D.society && !D.society.intro) notice += `<div class="rule">🟣 ${Z('今天好像有人要給你一封信……',{vi:'Hôm nay hình như có người muốn đưa bạn một lá thư...'})}</div>`;
@@ -515,7 +514,7 @@ function layDocs(){
   const colY = [14, 14];
   order.forEach((k,i)=>{
     let {cls, head, body} = docHTML(k, E.docs[k]);
-    if(k === 'passport' && (D.special.confiscatePassport || F('confiscate'))) head += `<button class="cf" data-act="conf" data-id="passport">🗄</button>`;
+    if(k === 'passport' && (D.special.confiscatePassport || F('confiscate'))) head += `<button class="cf" data-act="conf" data-id="passport">沒收</button>`;
     const col = colY[0] <= colY[1] ? 0 : 1;
     const d = addDoc(k, cls, head, body, 6 + col*(W+6), colY[col]);
     if(k === 'passport') d.style.setProperty('--cov', coverColor(E));
@@ -523,7 +522,7 @@ function layDocs(){
     colY[col] += d.offsetHeight + 8;
   });
   let n = 0;
-  E.items.forEach((it,j)=>{ addDoc('item'+j, 'item', `${Z(it.zh)}`, `${it.e}<div class="mini" style="justify-content:center"><button class="btn sm" data-act="conf" data-id="item${j}">🗄 沒收</button></div>`, desk.width - 120 - j*96, desk.height - 175); n++; });
+  E.items.forEach((it,j)=>{ addDoc('item'+j, 'item', `${Z(it.zh)}`, `${it.e}<div class="mini" style="justify-content:center"><button class="btn sm" data-act="conf" data-id="item${j}">沒收 · Tịch thu</button></div>`, desk.width - 120 - j*96, desk.height - 175); n++; });
   if(E.bribe) addDoc('bribe','bribe', `${Z(E.bribe.zh)}<small>Quà?</small>`, `<div style="font-size:30px;text-align:center">${E.bribe.e}</div><div class="mini"><button class="btn sm" data-act="bribe-take">收下 Nhận</button></div>`, 60, desk.height - 160);
   if(E.note) addDoc('note','note', `${Z('一封信')}<small>Lá thư</small>`, `<div style="font-size:28px;text-align:center">✉️</div><div class="mini"><button class="btn sm" data-act="note-open">Mở thư</button></div>`, desk.width/2 - 50, desk.height - 170);
 }
@@ -549,14 +548,11 @@ function onMove(ev){
   const x = Math.max(-doc.offsetWidth*0.6, Math.min(ev.clientX - dr.left - dx, dr.width - doc.offsetWidth*0.4));
   const y = Math.max(0, Math.min(ev.clientY - dr.top - dy, dr.height - 30));
   doc.style.left = x + 'px'; doc.style.top = y + 'px';
-  $('#drawer').classList.toggle('hot', overDrawer(ev));
 }
-function overDrawer(ev){ const b = $('#drawer').getBoundingClientRect(); return ev.clientX > b.left-10 && ev.clientX < b.right+10 && ev.clientY > b.top-10 && ev.clientY < b.bottom+10; }
 function onUp(ev){
   if(!drag) return;
   const {doc, moved} = drag; drag = null;
-  doc.classList.remove('drag'); $('#drawer').classList.remove('hot');
-  if(moved && overDrawer(ev)) confiscate(doc);
+  doc.classList.remove('drag');
 }
 
 /* ---------- CN-08 tịch thu ---------- */
@@ -565,7 +561,7 @@ function confiscate(doc){
   if(!E || ['cite','fp'].includes(id) || id==='note' || id==='bribe'){ toast('Không cần cho cái này vào ngăn kéo.'); return; }
   E.st.conf.add(id);
   doc.remove(); sfx('drawer');
-  if(id === 'passport') toast(`🗄 ${Z('護照沒收了')} · Đã tịch thu hộ chiếu`);
+  if(id === 'passport') toast(`${Z('護照沒收了')} · Đã tịch thu hộ chiếu`);
   else if(id.startsWith('item')){
     const it = E.items[+id.slice(4)];
     if(it.zh === '臭豆腐') S.stats.tofu++;
@@ -573,7 +569,7 @@ function confiscate(doc){
     const sv = ['Thối quá! Nhưng ngăn kéo rất thích.','Ngăn kéo nói: "Cảm ơn!"','Khách khóc rồi, nhưng quy định là quy định.','Ngăn kéo của bạn ngày càng náo nhiệt.'];
     const k = R.int(0,3);
     talkSys(`沒收了${it.zh}。${silly[k]}`, `Đã tịch thu ${it.vi}. ${sv[k]}`);
-  } else toast('🗄 Đã cho vào ngăn kéo');
+  } else toast('Đã cho vào ngăn kéo');
 }
 
 /* ---------- chế độ ---------- */
@@ -643,14 +639,13 @@ const INTERRO_KEY = {NAME:'NAME',EXPIRED:'EXPIRED',CITY:'CITY',PERMIT_NO:'PERMIT
 function updateTools(){
   const ti = $('#t-interro'), ts = $('#t-special'), td = $('#t-detain');
   const can = E && E.st.found && !E.st.interrogated && INTERRO_KEY[E.problem];
-  ti.disabled = !can; ti.classList.toggle('glow', !!can);
+  ti.classList.toggle('hidden', !can); ti.classList.toggle('glow', !!can);
   const isFp = E && E.problem === 'WANTED';
-  ts.innerHTML = isFp ? '<b>🖐</b><span class="px">指紋</span><i>Vân tay</i>' : '<b>🩻</b><span class="px">掃描</span><i>Quét</i>';
-  ts.classList.toggle('hidden', !(F('scan') || F('wanted')));
+  ts.innerHTML = isFp ? '<span class="px">指紋</span><i>Vân tay</i>' : '<span class="px">掃描</span><i>Quét</i>';
   const spOk = E && E.st.interrogated && ((E.problem==='WEIGHT' && !E.st.scanned) || (E.problem==='WANTED' && !E.st.fp));
-  ts.disabled = !spOk; ts.classList.toggle('glow', !!spOk);
+  ts.classList.toggle('hidden', !spOk); ts.classList.toggle('glow', !!spOk);
   const det = E && ((E.problem==='WEIGHT' && E.st.scanned) || (E.problem==='WANTED' && E.st.fp) || E.societyCat);
-  td.disabled = !det;
+  td.classList.toggle('hidden', !det); td.classList.toggle('glow', !!det);
   $('#t-stamp').disabled = !E;
 }
 function assistantHint(){
@@ -1229,6 +1224,15 @@ function notebookHTML(compact){
 }
 
 /* ================= Phiên dịch viên ================= */
+// chọn cả từ chứa chữ được chạm (theo cách tách từ)
+function selectWord(c){
+  const zh = c.closest('.zh'), i = +c.dataset.i, St = zh && ZH.SENT[+zh.dataset.s];
+  let a = i, b = i;
+  if(St){ const sg = ZH.segment(St.t).find(g=>i >= g.s && i < g.s + g.w.length); if(sg && sg.han){ a = sg.s; b = sg.s + sg.w.length - 1; } }
+  const on = !c.classList.contains('sel');
+  zh.querySelectorAll('.c').forEach(x=>{ const k = +x.dataset.i; if(k >= a && k <= b) x.classList.toggle('sel', on); });
+  sfx('click');
+}
 function updateTrGo(){
   const n = $$('.zh .c.sel').length;
   $('#tr-n').textContent = n;
@@ -1297,10 +1301,11 @@ function openHelp(thenStart){
   <h3>🪟 Cửa sổ</h3><p>Không có chân dung — chỉ có <b>tên khách</b> bằng chữ phồn thể. So từng chữ với giấy tờ! (王/玉, 天/夫, 明/朋…)</p>
   <h3>🔍 Soi (檢查)</h3><p>Bật chế độ soi, chạm <b>2 ô</b> (tên, ngày, số hộ chiếu, lời khách nói, quy định…) để tìm điểm không khớp.</p>
   <h3>💬 Thẩm vấn (審問)</h3><p>Sau khi tìm thấy điểm sai, <b>sắp xếp thẻ chữ thành câu hỏi</b> đúng để hỏi khách.</p>
-  <h3>🔖 Đóng dấu</h3><p><b>准予入境</b> = cho vào, <b>拒絕入境</b> = từ chối. Sau đó bấm <b>交還</b> để trả giấy tờ. Sai sẽ nhận <b>phiếu phạt</b> (2 lần đầu cảnh cáo, từ lần 3 phạt 5 đồng).</p>
-  <h3><span class="px">譯</span> Phiên dịch viên</h3><p>Bật <span class="px">譯</span>, chạm vào các chữ muốn hỏi (chữ sẽ tô vàng), rồi bấm <b>Phiên dịch</b>: xem pinyin, nghĩa tiếng Việt, nghĩa cả câu và cấu trúc ngữ pháp. Bấm ☆ để lưu vào <b>sổ tay</b>.</p>
-  <h3>📖 Sổ (cạnh phải)</h3><p>Quy định, bản ghi hội thoại, từ mới, ngữ pháp, sổ tay của bạn.</p>
-  <h3>🗄 Ngăn kéo</h3><p>Kéo giấy tờ/đồ vật vào ngăn kéo để <b>tịch thu</b> khi có lệnh.</p>
+  <h3>🔖 Đóng dấu</h3><p>Bấm <b>印章</b> ở thanh dưới, khay con dấu trượt ra: <b>准予入境</b> = cho vào, <b>拒絕入境</b> = từ chối. Sau đó bấm <b>交還</b> (góc phải dưới) để trả giấy tờ. Sai sẽ nhận <b>phiếu phạt</b> (2 lần đầu cảnh cáo, từ lần 3 phạt 5 đồng).</p>
+  <h3><span class="px">譯</span> Phiên dịch viên</h3><p>Bật <span class="px">譯</span>, chạm vào một chữ là cả từ được chọn (tô vàng), chạm thêm để chọn nhiều từ, rồi bấm <b>Phiên dịch</b>: xem pinyin, nghĩa tiếng Việt, nghĩa cả câu và cấu trúc ngữ pháp. Bấm ☆ để lưu vào <b>sổ tay</b>.</p>
+  <h3>📖 Sổ quy định</h3><p>Nút <b>規則</b> trên cùng: quy định, bản ghi hội thoại, từ mới, ngữ pháp, sổ tay của bạn.</p>
+  <h3>🧰 Công cụ khác</h3><p><b>審問</b> (thẩm vấn), <b>掃描/指紋</b> (quét, vân tay), <b>拘留</b> (tạm giữ) tự hiện trên thanh dưới khi dùng được.</p>
+  <h3>🗄 Tịch thu</h3><p>Khi có lệnh, bấm nút <b>沒收</b> trên hộ chiếu hoặc đồ vật để cho vào ngăn kéo.</p>
   <h3>🌙 Cuối ngày</h3><p>Xem thống kê học tập, trả tiền nhà, mua cơm, pate cho mèo 阿肥 và trà cho 阿嬤. Ngày không lỗi được tặng <b>sticker</b>. Có <b>20 kết thúc</b> khác nhau!</p>
   </div>` + (thenStart ? `<button class="btn pri" style="width:100%;padding:12px;margin-top:10px" data-act="help-start">Bắt đầu ngày 1 ▶</button>` : '');
   openPage('<span class="px">怎麼玩</span> Cách chơi', h);
@@ -1327,7 +1332,6 @@ function openOptions(){
   <div class="opt"><label>🔊 Hiệu ứng âm thanh</label><input type="range" min="0" max="1" step="0.1" value="${st.sfx}" data-set="sfx"></div>
   <div class="opt"><label>🇻🇳 Phụ đề tiếng Việt cho quy định<small>Hiện nghĩa dưới các điều luật & thông báo</small></label><input type="checkbox" ${st.viRules?'checked':''} data-set="viRules"></div>
   <div class="opt"><label>👾 Chữ Hán kiểu pixel<small>Dùng font pixel 俐方體11號 cho văn bản</small></label><input type="checkbox" ${st.pixelText?'checked':''} data-set="pixelText"></div>
-  <div class="opt"><label>🔤 Font dễ đọc<small>Thay chữ pixel tiếng Việt bằng font thường</small></label><input type="checkbox" ${st.plainFont?'checked':''} data-set="plainFont"></div>
   <div class="opt"><label>👓 Hiện pinyin trên giấy tờ<small>Cần mua 拼音眼鏡 trong cửa hàng</small></label><input type="checkbox" ${st.pinyin!==false?'checked':''} data-set="pinyin"></div>
   <div class="opt"><label>🗑 Xóa tiến trình chơi<small>Sổ tay, sticker và kết thúc vẫn được giữ</small></label><button class="btn sm no" data-act="reset-game">Xóa</button></div>
   <div class="opt"><label>💣 Xóa toàn bộ dữ liệu<small>Kể cả sổ tay</small></label><button class="btn sm no" data-act="reset-all">Xóa hết</button></div>
@@ -1440,7 +1444,7 @@ function bind(){
     const t = ev.target;
     if(mode === 'tr'){
       const c = t.closest('.zh .c');
-      if(c && !t.closest('#trp') && !t.closest('button.tile')){ c.classList.toggle('sel'); updateTrGo(); ev.preventDefault(); ev.stopPropagation(); return; }
+      if(c && !t.closest('#trp') && !t.closest('button.tile')){ selectWord(c); updateTrGo(); ev.preventDefault(); ev.stopPropagation(); return; }
     }
     if(mode === 'insp' && !t.closest('#modal')){
       const f = t.closest('[data-f]');

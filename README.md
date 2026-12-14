@@ -17,6 +17,7 @@ Thiết kế cho điện thoại (iPhone 13 – 390×844, Honor Play – 360×78
 
 - **UI-01** Màn hình chính pixel retro tông trầm theo thể loại game kiểm tra giấy tờ: sân cửa khẩu nhìn từ trên xuống với hàng người đang xếp hàng, nhạc nền ngũ cung (tạo bằng WebAudio). Các nút: Chơi tiếp, Chọn ngày, Vô tận, Cài đặt.
 - **Trạm gác**: phía trên là sân cửa khẩu (người được duyệt đi qua cổng, bị từ chối quay về, bị tạm giữ thì bảo vệ dẫn đi; trời tối dần theo số khách đã xử lý), giữa là cửa sổ với bảng tên đèn LED và bản ghi hội thoại in từng chữ, dưới là bàn gỗ: giấy tờ trượt ra từ khe quầy, khay con dấu trượt ra từ mép phải, con dấu đập xuống hộ chiếu. Mọi chuyển động chạy theo khung hình như game pixel; tự tắt khi máy bật chế độ giảm chuyển động.
+- **Thanh dưới** gom mọi thao tác ở tầm ngón cái: 檢查 · 翻譯 · 印章 và nút chính 下一位 / 交還. Các công cụ 審問, 掃描/指紋, 拘留 chỉ hiện khi dùng được. Sổ quy định mở bằng nút 規則 trên cùng. Tiêu đề, nút, nhãn dùng font pixel; đoạn giải thích dài dùng font thường cho dễ đọc.
 - **UI-02** Báo sáng 寶島日報 + thông báo quy định mới.
 - **UI-03** Cửa sổ chỉ hiện **tên khách bằng chữ phồn thể**, không có chân dung. Lỗi "tên không khớp" dùng các cặp chữ dễ nhầm (王/玉, 天/夫, 明/朋…).
 - **UI-04** Bàn làm việc, kéo thả giấy tờ.
