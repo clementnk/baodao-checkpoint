@@ -107,6 +107,7 @@ const SFX = {
   error(){ const t=ctx.currentTime; tone(330,t,0.15,0.25,'square'); tone(247,t+0.15,0.25,0.25,'square'); },
   ok(){ const t=ctx.currentTime; [0,4,7,12].forEach((s,i)=>tone(523*Math.pow(2,s/12),t+i*0.07,0.25,0.18,'triangle')); },
   click(){ tone(660,ctx.currentTime,0.05,0.12,'triangle'); },
+  blip(){ tone(1180+Math.random()*120,ctx.currentTime,0.025,0.05,'square'); },
   drawer(){ const t=ctx.currentTime; noise(t,0.18,0.35,500); tone(90,t,0.15,0.3); },
   shutter(){ const t=ctx.currentTime; for(let i=0;i<10;i++) noise(t+i*0.04,0.04,0.3,700); tone(80,t+0.4,0.3,0.5); },
   boing(){ tone(200,ctx.currentTime,0.35,0.4,'sine',600); },

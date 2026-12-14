@@ -21,7 +21,7 @@
 
   <!-- UI-01 Màn hình chính -->
   <section id="scr-title" class="screen active">
-    <div class="title-art" id="title-art"></div>
+    <div class="title-art" id="title-art"><canvas id="title-cv"></canvas></div>
     <div class="title-box">
       <h1 class="logo"><span class="px">寶島關口</span><small>Cửa Khẩu Bảo Đảo</small></h1>
       <p class="tagline">Kiểm tra giấy tờ · Học tiếng Trung phồn thể Đài Loan<br><span class="dim">theo giáo trình 當代中文課程 Quyển 1–2</span></p>
@@ -31,9 +31,9 @@
         <button class="btn big" data-act="endless"><span class="px">無盡模式</span> Vô tận</button>
         <button class="btn big" data-act="options"><span class="px">設定</span> Cài đặt</button>
         <div class="menu-row">
-          <button class="btn" data-act="notebook">📒 Sổ tay</button>
-          <button class="btn" data-act="endings">🏆 Kết thúc</button>
-          <button class="btn" data-act="help">❓ Cách chơi</button>
+          <button class="btn" data-act="notebook"><span class="px">筆記</span> Sổ tay</button>
+          <button class="btn" data-act="endings"><span class="px">結局</span> Kết thúc</button>
+          <button class="btn" data-act="help"><span class="px">說明</span> Cách chơi</button>
         </div>
       </div>
     </div>
@@ -65,15 +65,16 @@
   <!-- UI-03..11 Trạm gác -->
   <section id="scr-booth" class="screen">
     <header class="hud">
-      <button class="hud-b" data-act="pause" aria-label="Tạm dừng">⏸</button>
+      <button class="hud-b" data-act="pause" aria-label="Tạm dừng"><i class="ico-pause"></i></button>
       <div class="hud-day"><span class="px" id="hud-day"></span><small id="hud-lesson"></small></div>
-      <div class="hud-money">💰<span id="hud-money"></span></div>
-      <div class="hud-q">👥<span id="hud-q"></span></div>
+      <div class="hud-money"><span id="hud-money"></span><small class="px">元</small></div>
+      <div class="hud-q"><small class="px">排隊</small><span id="hud-q"></span></div>
     </header>
+
+    <div id="yard"><canvas id="yard-cv"></canvas><div class="yard-tag px">入境檢查站</div></div>
 
     <div id="booth">
       <div class="win" id="win">
-        <div class="queue" id="queue"></div>
         <div class="glass">
           <div class="plate" id="plate"></div>
           <div class="talk" id="talk"></div>
@@ -84,8 +85,8 @@
         <div class="cal" id="cal"></div>
         <div class="scale" id="scale"></div>
         <div class="deco" id="deco"></div>
-        <button class="btn call" id="btn-next" data-act="next">📢<br><span class="px">下一位</span></button>
-        <button class="btn give hidden" id="btn-give" data-act="give">⬆<br><span class="px">交還</span></button>
+        <button class="btn call" id="btn-next" data-act="next"><span class="px">下一位</span><small>Gọi khách</small></button>
+        <button class="btn give hidden" id="btn-give" data-act="give"><span class="px">交還</span><small>Trả giấy tờ</small></button>
       </div>
       <div class="assistant hidden" id="assistant"></div>
     </div>
@@ -94,27 +95,27 @@
       <div class="drawer" id="drawer"><span class="px">抽屜</span><small>Ngăn kéo tịch thu</small></div>
       <div class="printer" id="printer"><span>🖨</span></div>
       <div id="docs"></div>
+      <div id="stampbar" class="sheet">
+        <div class="tray-h px">印章</div>
+        <div class="stamps">
+          <button class="stamp ok" data-act="stamp" data-v="approve"><i class="knob"></i><span class="px">准予入境</span><small>Chấp thuận</small></button>
+          <button class="stamp no" data-act="stamp" data-v="deny"><i class="knob"></i><span class="px">拒絕入境</span><small>Từ chối</small></button>
+        </div>
+        <div class="reasons hidden" id="reasons"></div>
+        <button class="btn sm close-sheet" data-act="stamps">收起 ▸</button>
+      </div>
     </div>
 
     <nav id="toolbar">
-      <button class="tool" data-act="inspect" id="t-inspect"><b>🔍</b><span class="px">檢查</span><i>Soi</i></button>
-      <button class="tool" data-act="translate" id="t-tr"><b>🈯</b><span class="px">翻譯</span><i>Dịch</i></button>
-      <button class="tool" data-act="interro" id="t-interro" disabled><b>💬</b><span class="px">審問</span><i>Thẩm vấn</i></button>
-      <button class="tool" data-act="special" id="t-special" disabled><b>🩻</b><span class="px">掃描</span><i>Quét</i></button>
-      <button class="tool" data-act="detain" id="t-detain" disabled><b>🚔</b><span class="px">拘留</span><i>Tạm giữ</i></button>
-      <button class="tool" data-act="stamps" id="t-stamp"><b>🔖</b><span class="px">印章</span><i>Đóng dấu</i></button>
+      <button class="tool" data-act="inspect" id="t-inspect"><span class="px">檢查</span><i>Soi</i></button>
+      <button class="tool" data-act="translate" id="t-tr"><span class="px">翻譯</span><i>Dịch</i></button>
+      <button class="tool" data-act="interro" id="t-interro" disabled><span class="px">審問</span><i>Thẩm vấn</i></button>
+      <button class="tool" data-act="special" id="t-special" disabled><span class="px">掃描</span><i>Quét</i></button>
+      <button class="tool" data-act="detain" id="t-detain" disabled><span class="px">拘留</span><i>Tạm giữ</i></button>
+      <button class="tool" data-act="stamps" id="t-stamp"><span class="px">印章</span><i>Đóng dấu</i></button>
     </nav>
 
-    <div id="stampbar" class="sheet">
-      <div class="stamps">
-        <button class="stamp ok" data-act="stamp" data-v="approve"><span class="px">准予入境</span><small>Chấp thuận</small></button>
-        <button class="stamp no" data-act="stamp" data-v="deny"><span class="px">拒絕入境</span><small>Từ chối</small></button>
-      </div>
-      <div class="reasons hidden" id="reasons"></div>
-      <button class="btn sm close-sheet" data-act="stamps">Đóng</button>
-    </div>
-
-    <button id="side-handle" data-act="side">📖<span>Sổ</span></button>
+    <button id="side-handle" data-act="side"><span class="px">規則</span><small>Sổ</small></button>
     <aside id="side">
       <div class="tabs" id="side-tabs">
         <button data-tab="rules" class="on"><span class="px">規則</span>Quy định</button>
@@ -144,11 +145,11 @@
     <div class="scroll" id="ending-body"></div>
   </section>
 
-  <button id="fab-tr" class="hidden" data-act="translate" aria-label="Phiên dịch viên">🈯</button>
-  <button id="tr-go" class="hidden" data-act="tr-go">🧑‍🏫 Phiên dịch <b id="tr-n">0</b></button>
+  <button id="fab-tr" class="hidden" data-act="translate" aria-label="Phiên dịch viên"><span class="px">譯</span></button>
+  <button id="tr-go" class="hidden" data-act="tr-go"><span class="px">翻譯</span> Phiên dịch <b id="tr-n">0</b></button>
   <div id="modal" class="hidden"><div class="modal-card" id="modal-card"></div></div>
   <div id="toast"></div>
-  <div id="curtain" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+  <div id="curtain" aria-hidden="true"></div>
 </div>
 
 <script src="js/data/lessons-b1.js"></script>
@@ -157,6 +158,7 @@
 <script src="js/data/dict-fallback.js"></script>
 <script src="js/zh.js"></script>
 <script src="js/audio.js"></script>
+<script src="js/scene.js"></script>
 <script src="js/game.js"></script>
 </body>
 </html>

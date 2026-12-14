@@ -15,7 +15,8 @@ Thiết kế cho điện thoại (iPhone 13 – 390×844, Honor Play – 360×78
 
 ## Cơ chế (theo file Brief.xlsx)
 
-- **UI-01** Màn hình chính pixel retro, tông màu tươi kiểu Đài Loan, nhạc nền ngũ cung nhẹ nhàng (tạo bằng WebAudio). Các nút: Chơi tiếp, Chọn ngày, Vô tận, Cài đặt.
+- **UI-01** Màn hình chính pixel retro tông trầm theo thể loại game kiểm tra giấy tờ: sân cửa khẩu nhìn từ trên xuống với hàng người đang xếp hàng, nhạc nền ngũ cung (tạo bằng WebAudio). Các nút: Chơi tiếp, Chọn ngày, Vô tận, Cài đặt.
+- **Trạm gác**: phía trên là sân cửa khẩu (người được duyệt đi qua cổng, bị từ chối quay về, bị tạm giữ thì bảo vệ dẫn đi; trời tối dần theo số khách đã xử lý), giữa là cửa sổ với bảng tên đèn LED và bản ghi hội thoại in từng chữ, dưới là bàn gỗ: giấy tờ trượt ra từ khe quầy, khay con dấu trượt ra từ mép phải, con dấu đập xuống hộ chiếu. Mọi chuyển động chạy theo khung hình như game pixel; tự tắt khi máy bật chế độ giảm chuyển động.
 - **UI-02** Báo sáng 寶島日報 + thông báo quy định mới.
 - **UI-03** Cửa sổ chỉ hiện **tên khách bằng chữ phồn thể**, không có chân dung. Lỗi "tên không khớp" dùng các cặp chữ dễ nhầm (王/玉, 天/夫, 明/朋…).
 - **UI-04** Bàn làm việc, kéo thả giấy tờ.
@@ -40,13 +41,15 @@ Thiết kế cho điện thoại (iPhone 13 – 390×844, Honor Play – 360×78
 
 ```
 index.html            giao diện
-css/style.css         phong cách pixel, tối ưu cho điện thoại
+css/style.css         bố cục, tối ưu cho điện thoại
+css/theme.css         giao diện pixel tông trầm, chất liệu và chuyển động
 js/data/lessons-b1.js dữ liệu Quyển 1 (từ vựng, ngữ pháp, báo, câu thoại)
 js/data/lessons-b2.js dữ liệu Quyển 2
 js/data/content.js    quốc gia, mẫu hội thoại, sự kiện, kết thúc, cửa hàng, từ điển trong game
 js/data/dict-fallback.js  từ điển dự phòng (CC-CEDICT) cho chữ ngoài danh sách
 js/zh.js              tách từ, hiển thị chữ chọn được, phiên dịch viên, sổ tay
 js/audio.js           nhạc nền và hiệu ứng âm thanh
+js/scene.js           sân cửa khẩu nhìn từ trên xuống (canvas pixel)
 js/game.js            toàn bộ luồng game
 tools/build_dict.py   tạo lại dict-fallback.js
 ```
@@ -63,6 +66,6 @@ python -m http.server 8000
 ## Bản quyền và nguồn
 
 - Từ vựng và ngữ pháp bám theo giáo trình 當代中文課程 (Trung tâm Hoa ngữ ĐH Sư phạm Đài Loan). Câu ví dụ, tin tức và hội thoại trong game là nội dung tự viết. Trò chơi dùng cho mục đích học tập, phi thương mại.
-- Font pixel: [俐方體11號 Cubic 11](https://github.com/ACh-K/Cubic-11) (SIL OFL).
+- Font pixel: [俐方體11號 Cubic 11](https://github.com/ACh-K/Cubic-11) và [VT323](https://fonts.google.com/specimen/VT323) (SIL OFL). Có tùy chọn "Font dễ đọc" trong Cài đặt.
 - Từ điển dự phòng: [CC-CEDICT](https://www.mdbg.net/chinese/dictionary?page=cc-cedict) (CC BY-SA 4.0).
 - Cơ chế gameplay lấy cảm hứng từ thể loại "kiểm tra giấy tờ". Bối cảnh, nhân vật, hình ảnh và âm nhạc là sáng tác mới.

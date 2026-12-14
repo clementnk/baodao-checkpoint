@@ -57,6 +57,8 @@ function show(id){
     scr.classList.remove('enter'); void scr.offsetWidth; scr.classList.add('enter');
     if(!REDUCED && cur){ const c = $('#curtain'); c.classList.remove('play'); void c.offsetWidth; c.classList.add('play'); sfx('paper'); }
   }
+  if(TITLE_SC){ id === 'scr-title' ? TITLE_SC.start() : TITLE_SC.stop(); }
+  if(YARD){ id === 'scr-booth' ? YARD.start() : YARD.stop(); }
   setMode('');
   updateFab();
 }
@@ -64,11 +66,21 @@ function show(id){
 function dayIntro(day, sub){
   if(REDUCED) return;
   const el = document.createElement('div'); el.id = 'dayintro';
-  el.innerHTML = `<div class="di"><span class="px">第${day}天</span><small>${sub}</small></div>`;
-  el.onclick = ()=>el.remove();
+  el.innerHTML = `<div class="di"><div class="di-top px">入境檢查站 · 寶島關口</div><span class="px di-day">第${day}天</span><div class="di-sub"></div><div class="di-hint">chạm để bỏ qua</div></div>`;
+  el.onclick = ()=>{ el.classList.add('out'); setTimeout(()=>el.remove(), 300); };
   $('#app').appendChild(el); sfx('stamp');
-  setTimeout(()=>el.classList.add('out'), 1500);
-  setTimeout(()=>el.remove(), 2100);
+  const box = el.querySelector('.di-sub'); let i = 0;
+  setTimeout(function type(){ if(!el.isConnected) return; box.textContent = sub.slice(0, ++i); if(i % 3 === 0) sfx('blip'); if(i < sub.length) setTimeout(type, 32); }, 520);
+  setTimeout(()=>el.classList.add('out'), 2100);
+  setTimeout(()=>el.remove(), 2600);
+}
+// chữ hiện dần như máy in / máy đánh chữ
+function typeIn(el, speed){
+  if(REDUCED) return;
+  const cs = el.querySelectorAll('.zh .c'); speed = speed || 26;
+  cs.forEach((c,i)=>{ c.style.animationDelay = (i*speed) + 'ms'; });
+  el.classList.add('typing');
+  setTimeout(()=>el.classList.remove('typing'), cs.length*speed + 60);
 }
 function shake(){ if(REDUCED) return; const a = $('#app'); a.classList.remove('shake'); void a.offsetWidth; a.classList.add('shake'); setTimeout(()=>a.classList.remove('shake'), 320); }
 // đếm số dần lên
@@ -86,6 +98,7 @@ function applySettings(){
   const st = P.settings;
   AUDIO.setVolumes(st.music, st.sfx);
   document.body.classList.toggle('pixeltext', !!st.pixelText);
+  document.body.classList.toggle('plainfont', !!st.plainFont);
   ZH.setPinyin(!!(S && S.upgrades.pinyin && st.pinyin !== false));
 }
 
@@ -102,28 +115,15 @@ const CLOTHES = ['#5a3a33','#3c4a3f','#4a4a52','#6b5a3a','#4f3f55','#5b5040','#3
 function personSVG(seed){ return pixelSVG(PERSON, {h:['#1b1a17','#3a2a20','#5a4030','#2b2b2b'][seed%4], s:'#a88f70', c:CLOTHES[seed%CLOTHES.length], p:'#2a2826'}); }
 function catSVG(){ return pixelSVG(CATSPR, {k:'#9a7a52', w:'#d6ccaf', p:'#a0604f'}); }
 
+let TITLE_SC = null, YARD = null;
 function titleArt(){
-  const W=60,H=110; let r='';
-  const band=(y,h,c)=>{ r+=`<rect x="0" y="${y}" width="${W}" height="${h}" fill="${c}"/>`; };
-  ['#2b2a2c','#3a3533','#4c403a','#62503f','#7a5f43','#8e6c45'].forEach((c,i)=>band(i*7,7,c));
-  band(42,68,'#8e6c45');
-  r += `<g class="sun"><rect x="40" y="30" width="10" height="10" fill="#c4553a"/><rect x="41" y="29" width="8" height="12" fill="#c4553a"/><rect x="39" y="31" width="12" height="8" fill="#c4553a"/></g>`;
-  r += '<g class="clouds">' + [[4,10],[22,17],[46,8]].map(([x,y])=>`<rect x="${x}" y="${y}" width="11" height="2" fill="#6e5e55"/><rect x="${x+2}" y="${y-1}" width="6" height="1" fill="#6e5e55"/>`).join('') + '</g>';
-  const mount=(x0,peak,base,c)=>{ for(let y=peak;y<base;y++){ const w=(y-peak)*1.6+1; r+=`<rect x="${(x0-w/2).toFixed(1)}" y="${y}" width="${w.toFixed(1)}" height="1.05" fill="${c}"/>`; } };
-  mount(12,26,52,'#3d3b33'); mount(34,20,52,'#2c2b26'); mount(54,30,52,'#3d3b33');
-  r += `<rect x="27" y="22" width="1" height="4" fill="#1d1c1a"/>`;
-  for(let i=0;i<6;i++) r += `<rect x="${25.5-i*0.15}" y="${26+i*3.5}" width="${4+i*0.3}" height="3.2" fill="${i%2?'#25302f':'#1f2827'}"/><rect class="lit" style="animation-delay:${i*0.7}s" x="26.5" y="${27+i*3.5}" width="1" height="1" fill="#d9b85c"/>`;
-  band(52,10,'#2f3b3a');
-  r += '<g class="waves">' + Array.from({length:12},(_,k)=>`<rect x="${k*6}" y="54" width="3" height="1" fill="#5d6f6a"/>`).join('') + '</g>';
-  band(62,48,'#4a4336');
-  for(let y=64;y<110;y+=5) r += `<rect x="0" y="${y}" width="${W}" height="0.4" fill="#3d372c"/>`;
-  r += `<rect x="18" y="64" width="24" height="16" fill="#5b5f52"/><rect x="16" y="62" width="28" height="3" fill="#1b1a17"/><rect x="22" y="68" width="16" height="7" fill="#c9a24e" class="glow"/><rect x="22" y="68" width="16" height="1" fill="#1b1a17"/><rect x="18" y="80" width="24" height="2" fill="#1b1a17"/>`;
-  r += `<rect x="29" y="57" width="1" height="5" fill="#1b1a17"/><rect x="30" y="57" width="5" height="3" fill="#8e2b23" class="flag"/>`;
-  r += '<g class="queue-t">';
-  for(let i=0;i<6;i++){ const x=45+i*2.6; r+=`<g class="qp" style="animation-delay:${i*0.25}s"><rect x="${x}" y="74" width="2" height="2" fill="#a88f70"/><rect x="${x}" y="76" width="2" height="4" fill="${['#3c4a3f','#5a3a33','#4a4a52','#5b5040','#3e3a33','#4f5a4e'][i]}"/></g>`; }
-  r += '</g>';
-  $('#title-art').innerHTML = `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMin slice" shape-rendering="crispEdges" xmlns="http://www.w3.org/2000/svg">${r}</svg>`;
+  if(!window.SCENE) return;
+  TITLE_SC = new SCENE.Scene($('#title-cv'), {px:3, demo:true});
+  TITLE_SC.setQueue(Array.from({length:TITLE_SC.L.cap}, (_,i)=>({seed:i*37+5, cat:i===4})), true);
+  TITLE_SC.start();
 }
+const COVERS = ['#5b2c27','#2c3d5c','#3c4a2a','#4d3955','#5c4826','#284848','#3b3b38','#55302f'];
+function coverColor(e){ if(e.local) return '#2e4a36'; if(e.cat) return '#6b4a35'; let h = 0; for(const ch of e.country.zh) h = (h*31 + ch.charCodeAt(0)) >>> 0; return COVERS[h % COVERS.length]; }
 
 /* ================= Tiêu đề / menu ================= */
 function goHome(){ show('scr-title'); D = null; menuLabel(); }
@@ -174,7 +174,7 @@ function renderNews(){
   let h = `<div class="paper"><div class="mast"><span class="px">寶島日報</span><small>BẢO ĐẢO NHẬT BÁO · Báo sáng</small>
     <div class="date"><span>${Z(fmtDate(D.today))}</span><span>第${day}天 · Ngày ${day}</span></div></div>`;
   L.news.forEach(n=>{ h += `<div class="hl">${Z(n.zh,{vi:n.vi, hl, track:true})}<div class="vi hide" data-reveal>${esc(n.vi)}</div></div>`; });
-  h += `<p style="font-size:12px;color:var(--ink2);margin:8px 0 0">🟨 Từ <mark class="nw">được tô</mark> là từ mới của bài <b>${L.book}-${L.lesson} 「${esc(L.zh)}」</b>. Chạm vào dòng tiếng Việt mờ để xem nghĩa, hoặc dùng 🈯 phiên dịch viên.</p>`;
+  h += `<p style="font-size:12px;color:var(--ink2);margin:8px 0 0">Từ <mark class="nw">được tô</mark> là từ mới của bài <b>${L.book}-${L.lesson} 「${esc(L.zh)}」</b>. Chạm vào dòng tiếng Việt mờ để xem nghĩa, hoặc dùng <span class="px">譯</span> phiên dịch viên.</p>`;
   // thông báo quy định
   const newRules = GAME.RULES.filter(r=>r.day===day);
   const sp = D.special;
@@ -401,6 +401,7 @@ function enterBooth(){
   closeSide(); closeStamps();
   $('#docs').innerHTML = '';
   E = null;
+  if(window.SCENE){ if(!YARD) YARD = new SCENE.Scene($('#yard-cv'), {px:2}); else YARD.resize(); YARD.reset(); YARD.start(); }
   renderHud(); renderDeco();
   $('#plate').innerHTML = `<span class="lbl">Cửa sổ<br>trống</span>`;
   $('#talk').innerHTML = `<div class="ln sys">${Z('請按「下一位」叫旅客。',{vi:'Hãy bấm "Người tiếp theo" để gọi khách.'})}</div>`;
@@ -408,11 +409,11 @@ function enterBooth(){
   $('#scale').classList.toggle('on', F('scan'));
   $('#scale').innerHTML = '體重 —';
   $('#btn-next').classList.remove('hidden'); $('#btn-give').classList.add('hidden');
-  $('#btn-next').innerHTML = '📢<br><span class="px">下一位</span>'; $('#btn-next').dataset.act = 'next';
-  renderQueue(); updateTools();
+  $('#btn-next').innerHTML = '<span class="px">下一位</span><small>Gọi khách</small>'; $('#btn-next').dataset.act = 'next';
+  renderQueue(true); updateTools();
   $('#reasons').classList.toggle('hidden', !F('reasons'));
   if(F('reasons')) $('#reasons').innerHTML = `<div class="lbl">理由 · Dấu lý do từ chối:</div>` + GAME.REASON_STAMPS.map(r=>`<button data-act="reason" data-v="${r}">${r}</button>`).join('');
-  if(D.day === 1 && !D.endless) setTimeout(()=>toast('👋 Bấm <b>📢 下一位</b> để gọi khách đầu tiên','',3000), 400);
+  if(D.day === 1 && !D.endless) setTimeout(()=>toast('Bấm <b>下一位</b> để gọi khách đầu tiên','',3000), 400);
 }
 function renderHud(){
   $('#hud-day').textContent = D.endless ? '無盡模式' : `第${D.day}天`;
@@ -420,11 +421,11 @@ function renderHud(){
   $('#hud-money').textContent = S.money + (D.endless ? '' : '');
   $('#hud-q').textContent = D.endless ? '∞' : Math.max(0, 10 - D.idx - (E ? 1 : 0));
 }
-function renderQueue(){
-  const left = D.endless ? 6 : Math.max(0, 10 - D.idx - (E?1:0));
-  let h = '';
-  for(let i=0;i<Math.min(left,9);i++){ const en = D.entrants[D.idx + (E?1:0) + i]; h += (en && en.cat) ? catSVG() : personSVG(en ? en.seed : i); }
-  $('#queue').innerHTML = h;
+function renderQueue(instant){
+  const left = D.endless ? 8 : Math.max(0, 10 - D.idx - (E?1:0));
+  const list = [];
+  for(let i=0;i<left;i++){ const en = D.entrants[D.idx + (E?1:0) + i]; list.push({seed: en ? en.seed : i*13+1, cat: !!(en && en.cat)}); }
+  if(YARD){ YARD.setQueue(list, instant); YARD.setProgress(D.endless ? 0.3 : D.idx/10); }
 }
 function renderDeco(){
   const items = (S.decos||[]).map(id=>GAME.SHOP.find(s=>s.id===id)).filter(Boolean);
@@ -440,9 +441,10 @@ function callNext(){
   E = D.entrants[D.idx];
   if(D.endless){ D.lesson = R.pick(LESSONS.slice(0, Math.max(1,S.maxDay))); }
   sfx('bell');
+  if(YARD) YARD.callNext();
   $('#btn-next').classList.add('hidden');
   $('#plate').classList.remove('leave','arrive'); void $('#plate').offsetWidth; $('#plate').classList.add('arrive');
-  $('#plate').innerHTML = `<span class="who">${E.cat?'🐱':'🧳'}</span><div><div class="lbl">旅客 · Khách</div>${Z(E.name,{f:'booth.name', kind:'name', vi:'Tên của khách (tên riêng)'})}</div>`;
+  $('#plate').innerHTML = `<span class="who px">${String(D.idx+1).padStart(2,'0')}</span><div><div class="lbl">旅客 · Khách số ${D.idx+1}</div>${Z(E.name,{f:'booth.name', kind:'name', vi:'Tên của khách (tên riêng)'})}</div>`;
   $('#scale').innerHTML = F('scan') ? `體重<br>${Z(E.weightActual+'公斤',{f:'booth.weight', vi:`Cân nặng đo được: ${E.weightActual} kg`})}` : '';
   $('#talk').innerHTML = '';
   E.transcript.forEach((t,i)=>setTimeout(()=>{ if(E && E.transcript[i]===t) addTalk(t); }, 250 + i*380));
@@ -454,6 +456,7 @@ function addTalk(t){
   el.className = 'ln ' + (t.who==='o'?'o':t.who==='sys'?'sys':'e');
   el.innerHTML = (t.who==='o' ? '<b>關員</b>' : t.who==='e' ? '<b>旅客</b>' : '') + Z(t.zh, {vi:t.vi, f:t.f, track:true});
   $('#talk').appendChild(el);
+  typeIn(el);
   $('#talk').scrollTop = 1e6;
   if(t.who === 'e') sfx('click');
 }
@@ -495,8 +498,10 @@ function addDoc(id, cls, head, body, x, y, extra){
   $('#docs').appendChild(d);
   const desk = $('#desk').getBoundingClientRect();
   const w = d.offsetWidth, h = d.offsetHeight;
+  const top = Math.max(12, Math.min(y, desk.height - h - 4));
   d.style.left = Math.max(4, Math.min(x, desk.width - w - 4)) + 'px';
-  d.style.top = Math.max(4, Math.min(y, desk.height - h - 4)) + 'px';
+  d.style.top = top + 'px';
+  d.style.setProperty('--fy', (-(top + h + 10)) + 'px');
   d.style.zIndex = ++zTop;
   return d;
 }
@@ -507,12 +512,13 @@ function layDocs(){
   const W = Math.min(212, Math.floor((desk.width - 18) / 2));
   deskEl.style.setProperty('--docw', W + 'px');
   const order = ['passport','permit','idcard','work','student'].filter(k=>E.docs[k]);
-  const colY = [6, 6];
+  const colY = [14, 14];
   order.forEach((k,i)=>{
     let {cls, head, body} = docHTML(k, E.docs[k]);
     if(k === 'passport' && (D.special.confiscatePassport || F('confiscate'))) head += `<button class="cf" data-act="conf" data-id="passport">🗄</button>`;
     const col = colY[0] <= colY[1] ? 0 : 1;
     const d = addDoc(k, cls, head, body, 6 + col*(W+6), colY[col]);
+    if(k === 'passport') d.style.setProperty('--cov', coverColor(E));
     d.style.animationDelay = (i*0.08) + 's';
     colY[col] += d.offsetHeight + 8;
   });
@@ -585,7 +591,7 @@ function setMode(m){
   updateTrGo();
   const old = $('.insp-banner'); if(old) old.remove();
   if(m === 'insp'){ const b = document.createElement('div'); b.className='insp-banner'; b.textContent='🔍 Chạm 2 ô thông tin để đối chiếu'; $('#desk').appendChild(b); }
-  if(m === 'tr') toast('🈯 Chạm vào các chữ cần dịch, rồi bấm <b>Phiên dịch</b>', '', 2400);
+  if(m === 'tr') toast('<span class="px">譯</span> Chạm vào các chữ cần dịch, rồi bấm <b>Phiên dịch</b>', '', 2400);
 }
 
 /* ---------- UI-10 / CN-02 / CN-03 đối chiếu ---------- */
@@ -776,10 +782,22 @@ function doStamp(v){
   if(E.st.stamp){ toast('Hộ chiếu đã được đóng dấu rồi.', 'warn'); return; }
   const pd = docEl('passport');
   if(!pd && !E.st.conf.has('passport')){ toast('Không thấy hộ chiếu trên bàn.'); return; }
-  E.st.stamp = v; sfx('stamp'); shake();
-  if(pd){ const m = document.createElement('div'); m.className = 'stampmark ' + (v==='approve'?'ok':'no'); m.textContent = v==='approve' ? '准予入境' : '拒絕入境'; pd.appendChild(m); pd.style.zIndex = ++zTop; }
+  E.st.stamp = v;
+  const ink = ()=>{ sfx('stamp'); shake();
+    if(pd && pd.isConnected){ const m = document.createElement('div'); m.className = 'stampmark ' + (v==='approve'?'ok':'no'); m.textContent = v==='approve' ? '准予入境' : '拒絕入境'; pd.appendChild(m); } };
+  if(pd){ pd.style.zIndex = ++zTop; }
+  if(pd && !REDUCED){
+    const head = document.createElement('div');
+    head.className = 'stamphead ' + (v==='approve'?'ok':'no');
+    head.innerHTML = `<i></i><b class="px">${v==='approve'?'准予':'拒絕'}</b>`;
+    head.style.left = (pd.offsetLeft + pd.offsetWidth - 112) + 'px';
+    head.style.top = (pd.offsetTop + 38) + 'px';
+    $('#desk').appendChild(head);
+    setTimeout(ink, 190);
+    setTimeout(()=>head.remove(), 620);
+  } else ink();
   $('#btn-give').classList.remove('hidden');
-  setTimeout(closeStamps, 350);
+  setTimeout(closeStamps, 650);
 }
 function doReason(btn){
   if(!E) return;
@@ -857,7 +875,8 @@ function finishEntrant(decision){
   if(decision === 'detain') talkSys('警衛阿伯把旅客帶去喝茶了。','Chú bảo vệ đã đưa khách đi "uống trà".');
   sfx(ok ? 'ok' : 'error');
   // dọn bàn
-  $$('#docs .doc').forEach(d=>{ if(!d.classList.contains('cite')){ d.removeAttribute('data-id'); d.classList.add('leave'); setTimeout(()=>d.remove(), 380); } });
+  $$('#docs .doc').forEach(d=>{ if(!d.classList.contains('cite')){ d.removeAttribute('data-id'); d.style.setProperty('--fy', (-(d.offsetTop + d.offsetHeight + 10)) + 'px'); d.classList.remove('enter'); d.classList.add('leave'); setTimeout(()=>d.remove(), 420); } });
+  if(YARD) YARD.leave(decision);
   $('#plate').classList.remove('arrive'); $('#plate').classList.add('leave');
   cites.forEach((c,i)=>setTimeout(()=>printCitation(c), 400 + i*700));
   D.idx++;
@@ -869,9 +888,9 @@ function finishEntrant(decision){
     $('#plate').classList.remove('leave');
     $('#plate').innerHTML = `<span class="lbl">Cửa sổ<br>trống</span>`;
     const btn = $('#btn-next'); btn.classList.remove('hidden');
-    if(D.endless && D.cites >= 3){ btn.innerHTML = '🏁<br><span class="px">結束</span>'; btn.dataset.act = 'endless-over'; }
-    else if(!D.endless && D.idx >= 10){ btn.innerHTML = '🌙<br><span class="px">下班</span>'; }
-    else { btn.innerHTML = '📢<br><span class="px">下一位</span>'; btn.dataset.act = 'next'; }
+    if(D.endless && D.cites >= 3){ btn.innerHTML = '<span class="px">結束</span><small>Kết thúc</small>'; btn.dataset.act = 'endless-over'; }
+    else if(!D.endless && D.idx >= 10){ btn.innerHTML = '<span class="px">下班</span><small>Hết ca</small>'; }
+    else { btn.innerHTML = '<span class="px">下一位</span><small>Gọi khách</small>'; btn.dataset.act = 'next'; }
   }, 900);
 }
 function citeText(e){
@@ -918,18 +937,18 @@ function runEvent(done){
   const ev = R.pick(GAME.EVENTS);
   const tools = Object.keys(GAME.TOOLS);
   let left = 10, finished = false;
-  modal(`<div class="ev-big">🚨</div><h3 style="text-align:center"><span class="px">緊急狀況！</span> Tình huống khẩn cấp!</h3>
+  modal(`<div class="ev-big siren"><i></i></div><h3 style="text-align:center"><span class="px">緊急狀況！</span> Tình huống khẩn cấp!</h3>
     <div class="tr-sent">${Z(ev.zh,{vi:ev.vi})}</div>
     <div class="ev-timer"><i id="ev-bar"></i></div>
     <div class="ev-tools">${tools.map(k=>`<button class="btn" data-tool="${k}"><b>${GAME.TOOLS[k].e}</b><span class="px">${GAME.TOOLS[k].zh}</span><small>${GAME.TOOLS[k].vi}</small></button>`).join('')}</div>
-    <p style="font-size:12px;color:var(--ink2);text-align:center;margin:8px 0 0">Đọc kỹ tình huống để chọn công cụ đúng! (có thể dùng 🈯)</p>`, e2=>{
+    <p style="font-size:12px;color:var(--ink2);text-align:center;margin:8px 0 0">Đọc kỹ tình huống để chọn công cụ đúng! (có thể dùng <span class="px">譯</span>)</p>`, e2=>{
       const b = e2.target.closest('[data-tool]'); if(b && !finished) resolve(b.dataset.tool);
   }, true);
-  sfx('error');
+  sfx('error'); if(YARD) YARD.setAlarm(true); $('#app').classList.add('alarm');
   requestAnimationFrame(()=>{ const bar = $('#ev-bar'); if(bar){ bar.style.transitionDuration = '10s'; bar.style.width = '0%'; } });
   const timer = setTimeout(()=>{ if(!finished) resolve(null); }, 10000);
   function resolve(tool){
-    finished = true; clearTimeout(timer);
+    finished = true; clearTimeout(timer); if(YARD) YARD.setAlarm(false); $('#app').classList.remove('alarm');
     const win = tool === ev.ok;
     if(tool === 'shutter'){ $('#shutter').classList.add('down'); sfx('shutter'); setTimeout(()=>$('#shutter').classList.remove('down'), 1600); }
     if(win){ D.eventMoney += 5; if(tool==='slipper') S.stats.slipperWins++; if(tool==='shutter') S.stats.shutterWins++; sfx('ok'); }
@@ -982,8 +1001,11 @@ function openNote(){
 function endDay(){
   if(D.endless) return endlessOver();
   sfx('bell');
-  if(D.day === 30 && !S.final && S.hasCard){ finalChoice(()=>renderSummary()); return; }
-  renderSummary();
+  const go = ()=>{ if(D.day === 30 && !S.final && S.hasCard){ finalChoice(()=>renderSummary()); return; } renderSummary(); };
+  if(!REDUCED && $('#scr-booth').classList.contains('active')){
+    $('#shutter').classList.add('down'); sfx('shutter');
+    setTimeout(()=>{ $('#shutter').classList.remove('down'); go(); }, 850);
+  } else go();
 }
 function finalChoice(next){
   modal(`<div class="ev-big">🟣</div><h3><span class="px">芋圓會的最後一封信</span></h3>
@@ -1041,6 +1063,7 @@ function renderSummary(){
   h += `<button class="btn pri" style="width:100%;padding:12px" data-act="sum-ok">Xác nhận ▶</button>`;
   $('#summary-body').innerHTML = h; $('#summary-body').scrollTop = 0;
   show('scr-summary');
+  if(!REDUCED) $$('#summary-body .stat, #summary-body .exp, #summary-body .tip').forEach((r,i)=>{ r.style.setProperty('--d', (0.25 + i*0.06) + 's'); });
   countUp($('#summary-body'));
   D.income = income; D.perfect = perfect;
   if(perfect){ const st = GAME.STICKERS[(D.day-1) % GAME.STICKERS.length]; $('#new-sticker').textContent = st; P.stickers.push(st); Notebook.save(); sfx('sticker'); }
@@ -1195,7 +1218,7 @@ function gramCard(g, L){ return `<div class="gram"><span class="src">Bài ${L.bo
 function notebookHTML(compact){
   const ws = Object.entries(P.words).sort((a,b)=>b[1].t-a[1].t);
   let h = `<h4>📒 Sổ tay của bạn · ${ws.length} từ</h4>`;
-  if(!ws.length) h += `<p style="font-size:13px">Chưa có từ nào. Dùng 🈯 phiên dịch viên hoặc nút ☆ để lưu từ.</p>`;
+  if(!ws.length) h += `<p style="font-size:13px">Chưa có từ nào. Dùng <span class="px">譯</span> phiên dịch viên hoặc nút ☆ để lưu từ.</p>`;
   h += ws.map(([w,e])=>`<div class="vrow"><span class="w">${Z(w)}</span><div class="m"><span class="py">${esc(e.py)}</span>${e.src&&e.src!=='game'&&e.src!=='dict'?` <small>· Bài ${esc(e.src)}</small>`:''}<br>${esc(e.vi || e.en || '')}</div><button class="save on" data-act="unsave-word" data-w="${esc(w)}">✕</button></div>`).join('');
   if(!compact){
     h += `<h4>🌟 Sticker (${P.stickers.length})</h4><div class="sticker-book">${P.stickers.map((s,i)=>`<span style="--r:${((i*37)%21)-10}deg">${s}</span>`).join('') || '<small>Hoàn thành một ngày không lỗi để nhận sticker!</small>'}</div>`;
@@ -1275,7 +1298,7 @@ function openHelp(thenStart){
   <h3>🔍 Soi (檢查)</h3><p>Bật chế độ soi, chạm <b>2 ô</b> (tên, ngày, số hộ chiếu, lời khách nói, quy định…) để tìm điểm không khớp.</p>
   <h3>💬 Thẩm vấn (審問)</h3><p>Sau khi tìm thấy điểm sai, <b>sắp xếp thẻ chữ thành câu hỏi</b> đúng để hỏi khách.</p>
   <h3>🔖 Đóng dấu</h3><p><b>准予入境</b> = cho vào, <b>拒絕入境</b> = từ chối. Sau đó bấm <b>交還</b> để trả giấy tờ. Sai sẽ nhận <b>phiếu phạt</b> (2 lần đầu cảnh cáo, từ lần 3 phạt 5 đồng).</p>
-  <h3>🈯 Phiên dịch viên</h3><p>Bật 🈯, chạm vào các chữ muốn hỏi (chữ sẽ tô vàng), rồi bấm <b>Phiên dịch</b>: xem pinyin, nghĩa tiếng Việt, nghĩa cả câu và cấu trúc ngữ pháp. Bấm ☆ để lưu vào <b>sổ tay</b>.</p>
+  <h3><span class="px">譯</span> Phiên dịch viên</h3><p>Bật <span class="px">譯</span>, chạm vào các chữ muốn hỏi (chữ sẽ tô vàng), rồi bấm <b>Phiên dịch</b>: xem pinyin, nghĩa tiếng Việt, nghĩa cả câu và cấu trúc ngữ pháp. Bấm ☆ để lưu vào <b>sổ tay</b>.</p>
   <h3>📖 Sổ (cạnh phải)</h3><p>Quy định, bản ghi hội thoại, từ mới, ngữ pháp, sổ tay của bạn.</p>
   <h3>🗄 Ngăn kéo</h3><p>Kéo giấy tờ/đồ vật vào ngăn kéo để <b>tịch thu</b> khi có lệnh.</p>
   <h3>🌙 Cuối ngày</h3><p>Xem thống kê học tập, trả tiền nhà, mua cơm, pate cho mèo 阿肥 và trà cho 阿嬤. Ngày không lỗi được tặng <b>sticker</b>. Có <b>20 kết thúc</b> khác nhau!</p>
@@ -1304,10 +1327,11 @@ function openOptions(){
   <div class="opt"><label>🔊 Hiệu ứng âm thanh</label><input type="range" min="0" max="1" step="0.1" value="${st.sfx}" data-set="sfx"></div>
   <div class="opt"><label>🇻🇳 Phụ đề tiếng Việt cho quy định<small>Hiện nghĩa dưới các điều luật & thông báo</small></label><input type="checkbox" ${st.viRules?'checked':''} data-set="viRules"></div>
   <div class="opt"><label>👾 Chữ Hán kiểu pixel<small>Dùng font pixel 俐方體11號 cho văn bản</small></label><input type="checkbox" ${st.pixelText?'checked':''} data-set="pixelText"></div>
+  <div class="opt"><label>🔤 Font dễ đọc<small>Thay chữ pixel tiếng Việt bằng font thường</small></label><input type="checkbox" ${st.plainFont?'checked':''} data-set="plainFont"></div>
   <div class="opt"><label>👓 Hiện pinyin trên giấy tờ<small>Cần mua 拼音眼鏡 trong cửa hàng</small></label><input type="checkbox" ${st.pinyin!==false?'checked':''} data-set="pinyin"></div>
   <div class="opt"><label>🗑 Xóa tiến trình chơi<small>Sổ tay, sticker và kết thúc vẫn được giữ</small></label><button class="btn sm no" data-act="reset-game">Xóa</button></div>
   <div class="opt"><label>💣 Xóa toàn bộ dữ liệu<small>Kể cả sổ tay</small></label><button class="btn sm no" data-act="reset-all">Xóa hết</button></div>
-  <p style="font-size:12px;color:var(--ink2);margin-top:14px">Nội dung từ vựng & ngữ pháp bám theo giáo trình <b>當代中文課程 (A Course in Contemporary Chinese)</b> Quyển 1–2 của Trung tâm Hoa ngữ ĐH Sư phạm Đài Loan. Font pixel: 俐方體11號 Cubic 11 (OFL). Trò chơi phi thương mại dùng cho mục đích học tập.</p>`;
+  <p style="font-size:12px;color:var(--ink2);margin-top:14px">Nội dung từ vựng & ngữ pháp bám theo giáo trình <b>當代中文課程 (A Course in Contemporary Chinese)</b> Quyển 1–2 của Trung tâm Hoa ngữ ĐH Sư phạm Đài Loan. Font pixel: 俐方體11號 Cubic 11 và VT323 (OFL). Trò chơi phi thương mại dùng cho mục đích học tập.</p>`;
   $$('#options-body [data-set]').forEach(inp=>inp.onchange = ()=>{
     const k = inp.dataset.set; st[k] = inp.type === 'checkbox' ? inp.checked : +inp.value;
     Notebook.save(); applySettings();
