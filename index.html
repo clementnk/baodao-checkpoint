@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#8fd3f4">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="description" content="寶島關口 — game học tiếng Trung phồn thể Đài Loan theo giáo trình 當代中文課程 (A Course in Contemporary Chinese). Kiểm tra giấy tờ, đọc chữ Hán, sắp xếp câu.">
+<title>寶島關口 · Cửa Khẩu Bảo Đảo</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;800&family=Noto+Sans+TC:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="app">
+
+  <!-- UI-01 Màn hình chính -->
+  <section id="scr-title" class="screen active">
+    <div class="title-art" id="title-art"></div>
+    <div class="title-box">
+      <h1 class="logo"><span class="px">寶島關口</span><small>Cửa Khẩu Bảo Đảo</small></h1>
+      <p class="tagline">Kiểm tra giấy tờ · Học tiếng Trung phồn thể Đài Loan<br><span class="dim">theo giáo trình 當代中文課程 Quyển 1–2</span></p>
+      <div class="menu">
+        <button class="btn big" data-act="continue"><span class="px">繼續</span> Chơi tiếp</button>
+        <button class="btn big" data-act="select"><span class="px">選擇日子</span> Chọn ngày</button>
+        <button class="btn big" data-act="endless"><span class="px">無盡模式</span> Vô tận</button>
+        <button class="btn big" data-act="options"><span class="px">設定</span> Cài đặt</button>
+        <div class="menu-row">
+          <button class="btn" data-act="notebook">📒 Sổ tay</button>
+          <button class="btn" data-act="endings">🏆 Kết thúc</button>
+          <button class="btn" data-act="help">❓ Cách chơi</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Chọn ngày -->
+  <section id="scr-select" class="screen">
+    <header class="bar"><button class="btn sm" data-act="home">←</button><h2><span class="px">選擇日子</span> Chọn ngày</h2></header>
+    <div class="scroll" id="select-list"></div>
+  </section>
+
+  <!-- Cài đặt -->
+  <section id="scr-options" class="screen">
+    <header class="bar"><button class="btn sm" data-act="home">←</button><h2><span class="px">設定</span> Cài đặt</h2></header>
+    <div class="scroll" id="options-body"></div>
+  </section>
+
+  <!-- Danh sách / trang chung (sổ tay, kết thúc, hướng dẫn) -->
+  <section id="scr-page" class="screen">
+    <header class="bar"><button class="btn sm" data-act="back">←</button><h2 id="page-title"></h2></header>
+    <div class="scroll" id="page-body"></div>
+  </section>
+
+  <!-- UI-02 Báo buổi sáng -->
+  <section id="scr-news" class="screen">
+    <div class="scroll news-wrap" id="news-body"></div>
+  </section>
+
+  <!-- UI-03..11 Trạm gác -->
+  <section id="scr-booth" class="screen">
+    <header class="hud">
+      <button class="hud-b" data-act="pause" aria-label="Tạm dừng">⏸</button>
+      <div class="hud-day"><span class="px" id="hud-day"></span><small id="hud-lesson"></small></div>
+      <div class="hud-money">💰<span id="hud-money"></span></div>
+      <div class="hud-q">👥<span id="hud-q"></span></div>
+    </header>
+
+    <div id="booth">
+      <div class="win" id="win">
+        <div class="queue" id="queue"></div>
+        <div class="glass">
+          <div class="plate" id="plate"></div>
+          <div class="talk" id="talk"></div>
+        </div>
+        <div class="shutter" id="shutter"></div>
+      </div>
+      <div class="side-panel">
+        <div class="cal" id="cal"></div>
+        <div class="scale" id="scale"></div>
+        <div class="deco" id="deco"></div>
+        <button class="btn call" id="btn-next" data-act="next">📢<br><span class="px">下一位</span></button>
+        <button class="btn give hidden" id="btn-give" data-act="give">⬆<br><span class="px">交還</span></button>
+      </div>
+      <div class="assistant hidden" id="assistant"></div>
+    </div>
+
+    <div id="desk">
+      <div class="drawer" id="drawer"><span class="px">抽屜</span><small>Ngăn kéo tịch thu</small></div>
+      <div class="printer" id="printer"><span>🖨</span></div>
+      <div id="docs"></div>
+    </div>
+
+    <nav id="toolbar">
+      <button class="tool" data-act="inspect" id="t-inspect"><b>🔍</b><span class="px">檢查</span><i>Soi</i></button>
+      <button class="tool" data-act="translate" id="t-tr"><b>🈯</b><span class="px">翻譯</span><i>Dịch</i></button>
+      <button class="tool" data-act="interro" id="t-interro" disabled><b>💬</b><span class="px">審問</span><i>Thẩm vấn</i></button>
+      <button class="tool" data-act="special" id="t-special" disabled><b>🩻</b><span class="px">掃描</span><i>Quét</i></button>
+      <button class="tool" data-act="detain" id="t-detain" disabled><b>🚔</b><span class="px">拘留</span><i>Tạm giữ</i></button>
+      <button class="tool" data-act="stamps" id="t-stamp"><b>🔖</b><span class="px">印章</span><i>Đóng dấu</i></button>
+    </nav>
+
+    <div id="stampbar" class="sheet">
+      <div class="stamps">
+        <button class="stamp ok" data-act="stamp" data-v="approve"><span class="px">准予入境</span><small>Chấp thuận</small></button>
+        <button class="stamp no" data-act="stamp" data-v="deny"><span class="px">拒絕入境</span><small>Từ chối</small></button>
+      </div>
+      <div class="reasons hidden" id="reasons"></div>
+      <button class="btn sm close-sheet" data-act="stamps">Đóng</button>
+    </div>
+
+    <button id="side-handle" data-act="side">📖<span>Sổ</span></button>
+    <aside id="side">
+      <div class="tabs" id="side-tabs">
+        <button data-tab="rules" class="on"><span class="px">規則</span>Quy định</button>
+        <button data-tab="talk"><span class="px">對話</span>Hội thoại</button>
+        <button data-tab="vocab"><span class="px">生詞</span>Từ mới</button>
+        <button data-tab="grammar"><span class="px">語法</span>Ngữ pháp</button>
+        <button data-tab="note"><span class="px">筆記</span>Sổ tay</button>
+      </div>
+      <div class="side-body scroll" id="side-body"></div>
+      <button class="btn sm side-close" data-act="side">✕</button>
+    </aside>
+  </section>
+
+  <!-- UI-12 Tổng kết cuối ngày -->
+  <section id="scr-summary" class="screen">
+    <div class="scroll" id="summary-body"></div>
+  </section>
+
+  <!-- CN-12 Cửa hàng nâng cấp -->
+  <section id="scr-shop" class="screen">
+    <header class="bar"><h2><span class="px">商店</span> Nâng cấp trạm gác</h2><span class="money-chip" id="shop-money"></span></header>
+    <div class="scroll" id="shop-body"></div>
+  </section>
+
+  <!-- UI-13 Kết thúc -->
+  <section id="scr-ending" class="screen">
+    <div class="scroll" id="ending-body"></div>
+  </section>
+
+  <button id="fab-tr" class="hidden" data-act="translate" aria-label="Phiên dịch viên">🈯</button>
+  <button id="tr-go" class="hidden" data-act="tr-go">🧑‍🏫 Phiên dịch <b id="tr-n">0</b></button>
+  <div id="modal" class="hidden"><div class="modal-card" id="modal-card"></div></div>
+  <div id="toast"></div>
+</div>
+
+<script src="js/data/lessons-b1.js"></script>
+<script src="js/data/lessons-b2.js"></script>
+<script src="js/data/content.js"></script>
+<script src="js/data/dict-fallback.js"></script>
+<script src="js/zh.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/game.js"></script>
+</body>
+</html>
